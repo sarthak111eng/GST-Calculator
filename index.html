@@ -1,0 +1,674 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India GST Calculator & Invoice Generator</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #f3f5fa;
+    color: #202437;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    color: #263b80;
+    margin-bottom: 8px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.05);
+}
+
+h2 {
+    font-size: 19px;
+    color: #263b80;
+    margin-top: 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.field {
+    margin-bottom: 13px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce0ea;
+    border-radius: 7px;
+    font-size: 14px;
+    background: white;
+}
+
+textarea {
+    resize: vertical;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid #8799f5;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 13px 17px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.primary {
+    background: #354fce;
+    color: white;
+}
+
+.secondary {
+    background: #e9edff;
+    color: #354fce;
+}
+
+.danger {
+    background: #ffe8e8;
+    color: #c03939;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #e5e7ed;
+    text-align: left;
+}
+
+th {
+    background: #f2f4fb;
+}
+
+.right {
+    text-align: right;
+}
+
+.summary {
+    max-width: 420px;
+    margin-left: auto;
+}
+
+.summary .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.total {
+    font-size: 20px;
+    font-weight: bold;
+    color: #354fce;
+}
+
+.result {
+    display: none;
+}
+
+.note {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#invoicePreview {
+    background: white;
+    padding: 25px;
+    border: 1px solid #ddd;
+}
+
+.preview-heading {
+    text-align: center;
+    color: #263b80;
+}
+
+@media(max-width:600px) {
+    body { padding: 10px; }
+    .grid { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+    table { font-size: 11px; }
+    th, td { padding: 8px 4px; }
+}
+
+@media print {
+    body { background: white; padding: 0; }
+    .no-print { display: none !important; }
+    #invoicePreview {
+        border: none;
+        padding: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+    <h1>GST Calculator India</h1>
+    <p>Calculate GST, manage tax and generate invoices.</p>
+</div>
+
+<!-- INVOICE DETAILS -->
+<div class="card">
+<h2>1. Invoice Details</h2>
+
+<div class="grid">
+    <div class="field">
+        <label>Invoice Number</label>
+        <input id="invoiceNo" placeholder="INV-001">
+    </div>
+
+    <div class="field">
+        <label>Invoice Date</label>
+        <input type="date" id="invoiceDate">
+    </div>
+</div>
+</div>
+
+<!-- SELLER DETAILS -->
+<div class="card">
+<h2>2. Seller Details</h2>
+
+<div class="field">
+    <label>Business Name</label>
+    <input id="seller" placeholder="Your business name">
+</div>
+
+<div class="grid">
+    <div class="field">
+        <label>GSTIN</label>
+        <input id="sellerGST" placeholder="15-character GSTIN">
+    </div>
+
+    <div class="field">
+        <label>State</label>
+        <input id="sellerState" placeholder="Maharashtra">
+    </div>
+</div>
+
+<div class="field">
+    <label>Business Address</label>
+    <textarea id="sellerAddress" rows="2" placeholder="Business address"></textarea>
+</div>
+</div>
+
+<!-- BUYER DETAILS -->
+<div class="card">
+<h2>3. Buyer Details</h2>
+
+<div class="field">
+    <label>Customer Name</label>
+    <input id="buyer" placeholder="Customer name">
+</div>
+
+<div class="grid">
+    <div class="field">
+        <label>Customer GSTIN (Optional)</label>
+        <input id="buyerGST" placeholder="Customer GSTIN">
+    </div>
+
+    <div class="field">
+        <label>Customer State</label>
+        <input id="buyerState" placeholder="Maharashtra">
+    </div>
+</div>
+
+<div class="field">
+    <label>Customer Address</label>
+    <textarea id="buyerAddress" rows="2" placeholder="Customer address"></textarea>
+</div>
+</div>
+
+<!-- CALCULATOR -->
+<div class="card no-print">
+<h2>4. GST Calculation</h2>
+
+<div class="grid">
+
+    <div class="field">
+        <label>Calculation Mode</label>
+        <select id="mode">
+            <option value="exclusive">Add GST (Exclusive)</option>
+            <option value="inclusive">Remove GST (Inclusive)</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label>Tax Type</label>
+        <select id="taxType">
+            <option value="intra">CGST + SGST</option>
+            <option value="inter">IGST</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label>Product / Service Name</label>
+        <input id="product" placeholder="Product name">
+    </div>
+
+    <div class="field">
+        <label>Quantity</label>
+        <input type="number" id="quantity" value="1" min="0.01" step="any">
+    </div>
+
+    <div class="field">
+        <label>Price per Unit (₹)</label>
+        <input type="number" id="price" placeholder="1000" min="0" step="any">
+    </div>
+
+    <div class="field">
+        <label>GST Rate</label>
+        <select id="rate">
+            <option value="0">0%</option>
+            <option value="5">5%</option>
+            <option value="12">12%</option>
+            <option value="18" selected>18%</option>
+            <option value="28">28%</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label>Discount (%)</label>
+        <input type="number" id="discount" value="0" min="0" max="100" step="any">
+    </div>
+
+</div>
+
+<button class="primary" onclick="calculate()">Calculate GST</button>
+</div>
+
+<!-- RESULTS -->
+<div class="card result" id="result">
+<h2>5. GST Summary</h2>
+
+<div class="summary">
+    <div class="row">
+        <span>Gross Amount</span>
+        <strong id="gross"></strong>
+    </div>
+
+    <div class="row">
+        <span>Discount</span>
+        <strong id="discountAmount"></strong>
+    </div>
+
+    <div class="row">
+        <span>Taxable Value</span>
+        <strong id="taxable"></strong>
+    </div>
+
+    <div class="row">
+        <span>CGST</span>
+        <strong id="cgst"></strong>
+    </div>
+
+    <div class="row">
+        <span>SGST</span>
+        <strong id="sgst"></strong>
+    </div>
+
+    <div class="row">
+        <span>IGST</span>
+        <strong id="igst"></strong>
+    </div>
+
+    <div class="row">
+        <span>Total GST</span>
+        <strong id="gst"></strong>
+    </div>
+
+    <div class="row total">
+        <span>Grand Total</span>
+        <strong id="grand"></strong>
+    </div>
+</div>
+
+<p class="note" id="words"></p>
+</div>
+
+<!-- INVOICE PREVIEW -->
+<div class="card result" id="previewCard">
+<h2 class="no-print">6. Invoice Preview</h2>
+
+<div id="invoicePreview">
+    <h2 class="preview-heading">TAX INVOICE</h2>
+    <div id="invoiceContent"></div>
+</div>
+
+<p class="note no-print">
+    Review the invoice before downloading. This is a calculation template,
+    not a substitute for verifying statutory invoice requirements.
+</p>
+
+<div class="actions no-print">
+    <button class="primary" onclick="downloadPDF()">Download PDF</button>
+    <button class="secondary" onclick="window.print()">Print Invoice</button>
+</div>
+</div>
+
+</div>
+
+<script>
+
+let lastCalculation = null;
+
+const $ = id => document.getElementById(id);
+
+const money = n => "₹" + n.toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
+}
+
+function calculate() {
+
+    const qty = Number($("quantity").value);
+    const price = Number($("price").value);
+    const rate = Number($("rate").value);
+    const discount = Number($("discount").value);
+
+    if (!Number.isFinite(qty) || qty <= 0 ||
+        !Number.isFinite(price) || price < 0 ||
+        !Number.isFinite(rate) ||
+        !Number.isFinite(discount) || discount < 0 || discount > 100) {
+        alert("Please enter valid quantity, price and discount.");
+        return;
+    }
+
+    const gross = qty * price;
+    const discountAmount = gross * discount / 100;
+    const afterDiscount = gross - discountAmount;
+
+    let taxable, gst, grand;
+
+    if ($("mode").value === "exclusive") {
+        taxable = afterDiscount;
+        gst = taxable * rate / 100;
+        grand = taxable + gst;
+    } else {
+        grand = afterDiscount;
+        taxable = rate === 0 ? grand : grand / (1 + rate / 100);
+        gst = grand - taxable;
+    }
+
+    const intra = $("taxType").value === "intra";
+    const cgst = intra ? gst / 2 : 0;
+    const sgst = intra ? gst / 2 : 0;
+    const igst = intra ? 0 : gst;
+
+    lastCalculation = {
+        qty, price, rate, discount,
+        gross, discountAmount,
+        taxable, gst, grand,
+        cgst, sgst, igst,
+        intra
+    };
+
+    $("gross").textContent = money(gross);
+    $("discountAmount").textContent = money(discountAmount);
+    $("taxable").textContent = money(taxable);
+    $("cgst").textContent = money(cgst);
+    $("sgst").textContent = money(sgst);
+    $("igst").textContent = money(igst);
+    $("gst").textContent = money(gst);
+    $("grand").textContent = money(grand);
+
+    $("words").textContent =
+        "Final amount: " + amountInWords(grand);
+
+    $("result").style.display = "block";
+
+    createInvoice();
+
+    $("previewCard").style.display = "block";
+}
+
+function amountInWords(num) {
+    if (num > 999999999999) return "Amount exceeds word conversion limit.";
+
+    const a = ["", "One", "Two", "Three", "Four", "Five",
+        "Six", "Seven", "Eight", "Nine", "Ten", "Eleven",
+        "Twelve", "Thirteen", "Fourteen", "Fifteen",
+        "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+
+    const b = ["", "", "Twenty", "Thirty", "Forty",
+        "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+    function below1000(n) {
+        let s = "";
+        if (n >= 100) {
+            s += a[Math.floor(n / 100)] + " Hundred ";
+            n %= 100;
+        }
+        if (n >= 20) {
+            s += b[Math.floor(n / 10)] + " ";
+            n %= 10;
+        }
+        if (n > 0) s += a[n] + " ";
+        return s;
+    }
+
+    function integerWords(n) {
+        if (n === 0) return "Zero";
+        const units = [
+            [10000000, "Crore"],
+            [100000, "Lakh"],
+            [1000, "Thousand"],
+            [1, ""]
+        ];
+
+        let result = "";
+        for (const [value, name] of units) {
+            if (n >= value) {
+                const part = Math.floor(n / value);
+                result += below1000(part) + name + " ";
+                n %= value;
+            }
+        }
+        return result.trim();
+    }
+
+    const rupees = Math.floor(num + 0.000001);
+    const paise = Math.round((num - rupees) * 100);
+
+    return "Rupees " + integerWords(rupees) +
+        (paise ? " and " + integerWords(paise) + " Paise" : "") +
+        " Only";
+}
+
+function createInvoice() {
+
+    if (!lastCalculation) return;
+
+    const c = lastCalculation;
+
+    const invoice = escapeHTML($("invoiceNo").value || "Not provided");
+    const date = escapeHTML($("invoiceDate").value || "Not provided");
+
+    const seller = escapeHTML($("seller").value || "Not provided");
+    const sellerGST = escapeHTML($("sellerGST").value || "Not provided");
+    const sellerState = escapeHTML($("sellerState").value || "Not provided");
+    const sellerAddress = escapeHTML($("sellerAddress").value || "Not provided");
+
+    const buyer = escapeHTML($("buyer").value || "Not provided");
+    const buyerGST = escapeHTML($("buyerGST").value || "Not provided");
+    const buyerState = escapeHTML($("buyerState").value || "Not provided");
+    const buyerAddress = escapeHTML($("buyerAddress").value || "Not provided");
+
+    const product = escapeHTML($("product").value || "Product / Service");
+
+    const taxRows = c.intra
+        ? `<tr><td>CGST (${c.rate / 2}%)</td><td>${money(c.cgst)}</td></tr>
+           <tr><td>SGST (${c.rate / 2}%)</td><td>${money(c.sgst)}</td></tr>`
+        : `<tr><td>IGST (${c.rate}%)</td><td>${money(c.igst)}</td></tr>`;
+
+    $("invoiceContent").innerHTML = `
+        <hr>
+        <p><b>Invoice Number:</b> ${invoice}
+        &nbsp; <b>Date:</b> ${date}</p>
+
+        <table>
+        <tr>
+            <td width="50%">
+                <b>Seller</b><br>
+                ${seller}<br>
+                GSTIN: ${sellerGST}<br>
+                State: ${sellerState}<br>
+                ${sellerAddress}
+            </td>
+            <td>
+                <b>Buyer</b><br>
+                ${buyer}<br>
+                GSTIN: ${buyerGST}<br>
+                State: ${buyerState}<br>
+                ${buyerAddress}
+            </td>
+        </tr>
+        </table>
+
+        <h3>Product Details</h3>
+        <table>
+            <tr>
+                <th>Description</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Gross</th>
+            </tr>
+            <tr>
+                <td>${product}</td>
+                <td>${c.qty}</td>
+                <td>${money(c.price)}</td>
+                <td>${money(c.gross)}</td>
+            </tr>
+        </table>
+
+        <h3>Tax Calculation</h3>
+        <table>
+            <tr><td>Gross Amount</td><td>${money(c.gross)}</td></tr>
+            <tr><td>Discount</td><td>${money(c.discountAmount)}</td></tr>
+            <tr><td>Taxable Value</td><td>${money(c.taxable)}</td></tr>
+            ${taxRows}
+            <tr><td><b>Total GST</b></td><td><b>${money(c.gst)}</b></td></tr>
+            <tr><td><b>Grand Total</b></td><td><b>${money(c.grand)}</b></td></tr>
+        </table>
+
+        <p><b>Amount in Words:</b> ${amountInWords(c.grand)}</p>
+
+        <br><br>
+        <p>Authorized Signature: ____________________</p>
+        <p style="font-size:11px;color:#777">
+            Generated using GST Calculator India.
+            Please verify invoice details and applicable tax rules.
+        </p>
+    `;
+}
+
+async function downloadPDF() {
+
+    if (!lastCalculation) {
+        alert("Please calculate GST first.");
+        return;
+    }
+
+    if (typeof html2pdf === "undefined") {
+        alert("PDF library could not load. Check your internet connection or use Print Invoice > Save as PDF.");
+        return;
+    }
+
+    const element = $("invoicePreview");
+    const options = {
+        margin: 10,
+        filename: "GST-Invoice-" +
+            ($("invoiceNo").value || "001") + ".pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff"
+        },
+        jsPDF: {
+            unit: "mm",
+            format: "a4",
+            orientation: "portrait"
+        }
+    };
+
+    try {
+        await html2pdf().set(options).from(element).save();
+    } catch (error) {
+        alert("PDF generation failed. Try the Print Invoice option.");
+    }
+}
+
+// Set today's date automatically
+$("invoiceDate").value =
+    new Date().toISOString().slice(0, 10);
+
+</script>
+
+</body>
+</html>
